@@ -8,14 +8,14 @@
 }
 
 :root {
-  --bg-page: linear-gradient(145deg, #f8fafc 0%, #eff6ff 55%, #f0fdf4 100%);
+  --bg-page: linear-gradient(145deg, #ffffff 0%, #fff1f2 55%, #f8fafc 100%);
   --bg-card: #ffffff;
-  --bg-card-hover: #f8fafc;
+  --bg-card-hover: #fffbfc;
   --bg-subtle: #f1f5f9;
-  --accent: #0284c7;
-  --accent-light: #0ea5e9;
-  --accent-soft: rgba(14, 165, 233, 0.1);
-  --accent-glow: rgba(14, 165, 233, 0.22);
+  --accent: #e6123d;
+  --accent-light: #ef4056;
+  --accent-soft: rgba(230, 18, 61, 0.08);
+  --accent-glow: rgba(230, 18, 61, 0.22);
   --success: #059669;
   --success-soft: rgba(16, 185, 129, 0.12);
   --danger: #e11d48;
@@ -24,7 +24,7 @@
   --text-secondary: #334155;
   --text-muted: #64748b;
   --border: rgba(15, 23, 42, 0.08);
-  --border-hover: rgba(14, 165, 233, 0.35);
+  --border-hover: rgba(230, 18, 61, 0.35);
   --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
   --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
   --radius-lg: 16px;
@@ -72,20 +72,22 @@ body {
 }
 
 .logo-box {
-  width: 38px;
-  height: 38px;
-  background: linear-gradient(135deg, #0ea5e9, #10b981);
-  border-radius: var(--radius-md);
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px var(--accent-glow);
+  filter: drop-shadow(0 4px 10px var(--accent-glow));
+  flex-shrink: 0;
 }
 
-.icon-brand {
-  width: 20px;
-  height: 20px;
-  color: #ffffff;
+.logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .title {
@@ -142,8 +144,8 @@ body {
 
 /* کارت آمار */
 .stats-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
-  border: 1px solid rgba(14, 165, 233, 0.18);
+  background: linear-gradient(135deg, #ffffff 0%, #fff1f2 100%);
+  border: 1px solid rgba(230, 18, 61, 0.16);
   border-radius: var(--radius-md);
   padding: 12px 14px;
   display: flex;
@@ -292,7 +294,7 @@ body {
 }
 
 input:checked + .slider {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  background: linear-gradient(135deg, #ef4056, #e6123d);
   box-shadow: 0 2px 8px var(--accent-glow);
 }
 
@@ -324,7 +326,7 @@ input:checked + .slider:before {
 .refresh-btn {
   background: var(--accent-soft);
   color: var(--accent);
-  border: 1px solid rgba(14, 165, 233, 0.25);
+  border: 1px solid rgba(230, 18, 61, 0.25);
   border-radius: 6px;
   padding: 3px 10px;
   font-size: 10.5px;
@@ -335,7 +337,7 @@ input:checked + .slider:before {
 }
 
 .refresh-btn:hover:not(:disabled) {
-  background: rgba(14, 165, 233, 0.18);
+  background: rgba(230, 18, 61, 0.15);
   border-color: var(--border-hover);
 }
 
