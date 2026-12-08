@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Digikala Pure Search | دیجی کالا سرچ خالص",
-  "version": "2.2.0",
-  "description": "حذف هوشمند کالاهای اسپانسری، شگفت انگیز و آگهی های دیجی کالا برای نمایش نتایج ارگانیک با چیدمان دقیق ۴ کالا در ردیف",
+  "version": "2.3.0",
+  "description": "حذف هوشمند کالاهای اسپانسری، شگفت انگیز و آگهی های دیجی کالا برای نمایش نتایج ارگانیک با چیدمان دقیق و مقاوم در برابر تغییرات",
   "author": "Omid Zaferi (https://github.com/omid-io)",
   "icons": {
     "16": "icon16.png",
@@ -19,8 +19,15 @@
     }
   },
   "permissions": [
-    "storage"
+    "storage",
+    "alarms"
   ],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": [
@@ -43,7 +50,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["interceptor.js"],
+      "resources": ["interceptor.js", "rules.json"],
       "matches": ["https://*.digikala.com/*", "https://digikala.com/*"]
     }
   ]

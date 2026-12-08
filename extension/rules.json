@@ -1,0 +1,68 @@
+{
+  "version": "2.3.0",
+  "updatedAt": "2026-12-08",
+  "api": {
+    "searchEndpoints": [
+      "/discovery/api/v2/search",
+      "/v1/search/"
+    ],
+    "dealBadgeKeywords": [
+      "شگفت",
+      "فروش ویژه",
+      "incredible",
+      "special-offer"
+    ],
+    "dealDimension7Values": [
+      "incredible",
+      "special-offer"
+    ]
+  },
+  "dom": {
+    "cardContainers": [
+      "[class*=\"ProductList__item\"]",
+      "[data-product-box=\"true\"]"
+    ],
+    "adUrlParams": [
+      "ad_variant_id",
+      "ad_type",
+      "adclick"
+    ],
+    "sponsoredSelectors": [
+      "dds-icon[name=\"badge-ad\"]",
+      "[data-cro-id*=\"ad_\"]",
+      "[data-cro-id*=\"sponsored\"]",
+      "[data-ad]",
+      "[data-sponsored]"
+    ],
+    "sponsoredKeywords": [
+      "سفارشی",
+      "آگهی",
+      "اسپانسری",
+      "Sponsored",
+      "Ad"
+    ],
+    "dealSelectors": [
+      "img[src*=\"IncredibleOffer\"]",
+      "img[src*=\"SpecialOffer\"]",
+      "img[src*=\"topBadge\"]",
+      "img[src*=\"incredible\"]",
+      "dds-icon[name=\"badge-amazing\"]",
+      "dds-icon[name=\"badge-special-sale\"]",
+      "[class*=\"DealOfTheDay\"]",
+      "[class*=\"ProductPromotionTimeline\"]",
+      "[class*=\"serverBadgeText\"]",
+      "[data-cro-id*=\"incredible\"]"
+    ],
+    "dealKeywords": [
+      "شگفت انگیز",
+      "شگفت انگیزها",
+      "پیشنهاد شگفت انگیز",
+      "فروش ویژه"
+    ],
+    "bannerSelectors": [
+      "div[data-cro-id*=\"banner\"]",
+      "div[data-cro-id*=\"promotion\"]",
+      "div[data-cro-id*=\"ad_\"]"
+    ]
+  }
+}

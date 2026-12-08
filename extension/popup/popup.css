@@ -272,6 +272,45 @@ input:checked + .slider:before {
   background-color: #0f172a;
 }
 
+/* نوار قوانین پویا */
+.rules-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rules-meta strong {
+  color: var(--accent);
+  font-family: monospace;
+}
+
+.refresh-btn {
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--accent);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  background: rgba(0, 229, 255, 0.2);
+}
+
+.refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 /* فوتر */
 .footer {
   display: flex;

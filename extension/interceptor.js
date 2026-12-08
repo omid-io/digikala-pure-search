@@ -2,9 +2,8 @@
  * Digikala Pure Search - Engine Interceptor
  * Injected into MAIN world at document_start.
  * Intercepts Digikala Search API responses (XHR and Fetch) before React receives them.
- * Dynamically synchronizes with Digikala's active columns_per_page (4, 5, etc.)
- * Guarantees 100% full rows with zero empty slots and bug-free infinite scrolling.
- * 
+ * Rule-driven and resilient against API/DOM mutations.
+ *
  * Author: Omid Zaferi (https://github.com/omid-io)
  */
 (function () {
@@ -17,6 +16,17 @@
     let lastQueryKey = '';
     let totalFilteredCount = 0;
 
+    const DEFAULT_RULES = {
+        api: {
+            searchEndpoints: ['/discovery/api/v2/search', '/v1/search/'],
+            dealBadgeKeywords: ['شگفت', 'فروش ویژه', 'incredible', 'special-offer'],
+            dealDimension7Values: ['incredible', 'special-offer']
+        },
+        dom: {
+            adUrlParams: ['ad_variant_id', 'ad_type', 'adclick']
+        }
+    };
+
     function getSettings() {
         try {
             const raw = document.documentElement.dataset.digiPureSettings;
@@ -27,6 +37,23 @@
             hideDeals: true,
             hideBanners: true
         };
+    }
+
+    function getRules() {
+        try {
+            const raw = document.documentElement.dataset.digiPureRules;
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.api) return parsed;
+            }
+        } catch (_) {}
+        return DEFAULT_RULES;
+    }
+
+    function isSearchApiUrl(url) {
+        if (!url) return false;
+        const endpoints = getRules().api?.searchEndpoints || DEFAULT_RULES.api.searchEndpoints;
+        return endpoints.some(ep => url.includes(ep));
     }
 
     function checkQueryReset(url) {
@@ -51,33 +78,48 @@
                 if (parsed > 0) return parsed;
             }
         } catch (_) {}
-        return 4; // default
+        return 4;
     }
 
     function isSponsored(item) {
         if (!item) return false;
         if (item.is_ad || item.ad) return true;
         if (item.properties?.is_ad || item.properties?.ad || item.properties?.ad_url) return true;
+
+        const uri = item.url?.uri || '';
+        if (uri) {
+            const adParams = getRules().dom?.adUrlParams || DEFAULT_RULES.dom.adUrlParams;
+            if (adParams.some(p => uri.includes(p))) return true;
+        }
         return false;
     }
 
     function isDeal(item) {
         if (!item) return false;
-        const dim7 = item.data_layer?.dimension7;
-        if (dim7 === 'incredible' || dim7 === 'special-offer') return true;
+        const rules = getRules();
+        const badgeKeywords = rules.api?.dealBadgeKeywords || DEFAULT_RULES.api.dealBadgeKeywords;
+        const dim7Values = rules.api?.dealDimension7Values || DEFAULT_RULES.api.dealDimension7Values;
 
+        const dim7 = item.data_layer?.dimension7;
+        if (dim7 && dim7Values.includes(dim7)) return true;
+
+        // Primary live Digikala API structure: default_variant.price
+        const price = item.default_variant?.price;
+        if (price) {
+            if (price.is_incredible || price.is_promotion || price.is_selling_and_sales) {
+                return true;
+            }
+            const priceBadgeTitle = (price.badge?.title || '').toLowerCase();
+            if (priceBadgeTitle && badgeKeywords.some(kw => priceBadgeTitle.includes(kw.toLowerCase()))) {
+                return true;
+            }
+        }
+
+        // Legacy / fallback badges array
         if (Array.isArray(item.badges)) {
             for (const b of item.badges) {
-                const title = b.title || '';
-                const icon = b.icon || '';
-                const type = b.type || '';
-                const theme = b.theme || '';
-                if (
-                    title.includes('شگفت') ||
-                    icon.includes('Incredible') ||
-                    type.includes('incredible') ||
-                    theme.includes('incredible')
-                ) {
+                const combined = `${b.title || ''} ${b.icon || ''} ${b.type || ''} ${b.theme || ''}`.toLowerCase();
+                if (badgeKeywords.some(kw => combined.includes(kw.toLowerCase()))) {
                     return true;
                 }
             }
@@ -92,46 +134,51 @@
         const cols = getColumnsCount(url);
 
         // 1. Discovery v2 API format
-        if (data?.data?.widgets?.[0]?.data?.widgets && Array.isArray(data.data.widgets[0].data.widgets)) {
-            const subWidgets = data.data.widgets[0].data.widgets;
+        const rootWidget = data?.data?.widgets?.[0]?.data;
+        if (rootWidget) {
+            // Strip top sponsored brand carousel block
+            if ((settings.hideBanners || settings.hideSponsored) && rootWidget.advertisement?.sponsored_brands) {
+                delete rootWidget.advertisement.sponsored_brands;
+                totalFilteredCount++;
+                changed = true;
+            }
 
-            const cleanWidgets = subWidgets.filter(w => {
-                if (w.type !== 'product') {
-                    if (settings.hideBanners) {
+            if (Array.isArray(rootWidget.widgets)) {
+                const subWidgets = rootWidget.widgets;
+                const cleanWidgets = subWidgets.filter(w => {
+                    if (w.type !== 'product') {
+                        if (settings.hideBanners) {
+                            totalFilteredCount++;
+                            return false;
+                        }
+                        return true;
+                    }
+
+                    const d = w.data;
+                    if (!d) return false;
+
+                    if (settings.hideSponsored && isSponsored(d)) {
                         totalFilteredCount++;
                         return false;
                     }
+
+                    if (settings.hideDeals && isDeal(d)) {
+                        totalFilteredCount++;
+                        return false;
+                    }
+
                     return true;
-                }
+                });
 
-                const d = w.data;
-                if (!d) return false;
+                const combined = remainderBuffer.concat(cleanWidgets);
+                const take = Math.floor(combined.length / cols) * cols;
+                const ready = combined.slice(0, take);
+                remainderBuffer = combined.slice(take);
 
-                if (settings.hideSponsored && isSponsored(d)) {
-                    totalFilteredCount++;
-                    return false;
-                }
-
-                if (settings.hideDeals && isDeal(d)) {
-                    totalFilteredCount++;
-                    return false;
-                }
-
-                return true;
-            });
-
-            // Combine with buffered items from previous response
-            const combined = remainderBuffer.concat(cleanWidgets);
-            
-            // Strictly deliver exact multiples of cols so every single row is 100% full!
-            const take = Math.floor(combined.length / cols) * cols;
-            const ready = combined.slice(0, take);
-            remainderBuffer = combined.slice(take);
-
-            data.data.widgets[0].data.widgets = ready;
-            changed = true;
-
-            dispatchStats();
+                rootWidget.widgets = ready;
+                changed = true;
+                dispatchStats();
+            }
         }
 
         // 2. Legacy v1 Search API format
@@ -156,7 +203,6 @@
 
             data.data.products = ready;
             changed = true;
-
             dispatchStats();
         }
 
@@ -170,7 +216,7 @@
     }
 
     // ----------------------------------------------------
-    // Intercept XMLHttpRequest
+    // Intercept XMLHttpRequest (supports text & json responseType)
     // ----------------------------------------------------
     const origOpen = XMLHttpRequest.prototype.open;
     const origSend = XMLHttpRequest.prototype.send;
@@ -182,24 +228,38 @@
 
     XMLHttpRequest.prototype.send = function (...args) {
         const url = this._pureSearchUrl || '';
-        if (url.includes('/discovery/api/v2/search') || url.includes('/v1/search/')) {
+        if (isSearchApiUrl(url)) {
             this.addEventListener('readystatechange', function () {
                 if (this.readyState === 4 && this.status === 200) {
                     try {
-                        const parsed = JSON.parse(this.responseText);
-                        const modified = processSearchData(parsed, url);
-                        if (modified) {
-                            const newText = JSON.stringify(modified);
-                            Object.defineProperty(this, 'responseText', {
-                                value: newText,
-                                writable: true,
-                                configurable: true
-                            });
-                            Object.defineProperty(this, 'response', {
-                                value: newText,
-                                writable: true,
-                                configurable: true
-                            });
+                        if (this.responseType === 'json') {
+                            if (this.response && typeof this.response === 'object') {
+                                const cloned = JSON.parse(JSON.stringify(this.response));
+                                const modified = processSearchData(cloned, url);
+                                if (modified) {
+                                    Object.defineProperty(this, 'response', {
+                                        value: modified,
+                                        writable: true,
+                                        configurable: true
+                                    });
+                                }
+                            }
+                        } else if (this.responseType === '' || this.responseType === 'text') {
+                            const parsed = JSON.parse(this.responseText);
+                            const modified = processSearchData(parsed, url);
+                            if (modified) {
+                                const newText = JSON.stringify(modified);
+                                Object.defineProperty(this, 'responseText', {
+                                    value: newText,
+                                    writable: true,
+                                    configurable: true
+                                });
+                                Object.defineProperty(this, 'response', {
+                                    value: newText,
+                                    writable: true,
+                                    configurable: true
+                                });
+                            }
                         }
                     } catch (_) {}
                 }
@@ -216,7 +276,7 @@
         const url = typeof args[0] === 'string' ? args[0] : (args[0]?.url || '');
         const response = await origFetch.apply(this, args);
 
-        if (url.includes('/discovery/api/v2/search') || url.includes('/v1/search/')) {
+        if (isSearchApiUrl(url)) {
             try {
                 const clone = response.clone();
                 const json = await clone.json();
@@ -235,5 +295,5 @@
         return response;
     };
 
-    console.log('%c🚀 Digikala Pure Search Native Interceptor Active (Dynamic Responsive Grid Engine)', 'color: #00e5ff; font-weight: bold;');
+    console.log('%c🚀 Digikala Pure Search Native Interceptor Active (Rule-Driven Engine v2.3)', 'color: #00e5ff; font-weight: bold;');
 })();

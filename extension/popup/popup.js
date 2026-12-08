@@ -5,18 +5,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   const blockedCountEl = document.getElementById('blocked-count');
   const statusPill = document.getElementById('status-pill');
   const statusText = document.getElementById('status-text');
+  const rulesVersionEl = document.getElementById('rules-version');
+  const refreshRulesBtn = document.getElementById('btn-refresh-rules');
 
-  // ۱. بارگذاری تنظیمات ذخیره شده از حافظه کروم
+  // ۱. بارگذاری تنظیمات و نسخه قوانین از حافظه کروم
   const defaultSettings = {
     hideSponsored: true,
     hideDeals: true,
     hideBanners: true
   };
 
-  const stored = await chrome.storage.local.get(defaultSettings);
+  const stored = await chrome.storage.local.get({ ...defaultSettings, digiPureRulesMeta: null });
   toggleSponsored.checked = stored.hideSponsored;
   toggleDeals.checked = stored.hideDeals;
   toggleBanners.checked = stored.hideBanners;
+
+  if (stored.digiPureRulesMeta?.version && rulesVersionEl) {
+    rulesVersionEl.textContent = `v${stored.digiPureRulesMeta.version}`;
+  }
 
   updateStatusUI();
 
@@ -45,7 +51,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await chrome.storage.local.set(newSettings);
     updateStatusUI();
 
-    // مخابره تنظیمات به تمام تب های باز دیجی کالا
     const tabs = await chrome.tabs.query({ url: '*://*.digikala.com/*' });
     tabs.forEach(tab => {
       chrome.tabs.sendMessage(tab.id, {
@@ -64,6 +69,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       statusPill.classList.add('disabled');
       statusText.textContent = 'غیرفعال';
     }
+  }
+
+  // ۴. هندلر بروزرسانی دستی قوانین از گیت هاب
+  if (refreshRulesBtn) {
+    refreshRulesBtn.addEventListener('click', () => {
+      refreshRulesBtn.disabled = true;
+      refreshRulesBtn.textContent = 'در حال بررسی...';
+      chrome.runtime.sendMessage({ action: 'refreshRules' }, (res) => {
+        if (!chrome.runtime.lastError && res?.ok && res.meta?.version) {
+          rulesVersionEl.textContent = `v${res.meta.version}`;
+          refreshRulesBtn.textContent = 'بروز شد ✓';
+        } else {
+          refreshRulesBtn.textContent = 'خطا در اتصال';
+        }
+        setTimeout(() => {
+          refreshRulesBtn.disabled = false;
+          refreshRulesBtn.textContent = 'بروزرسانی قوانین';
+        }, 2000);
+      });
+    });
   }
 
   toggleSponsored.addEventListener('change', saveAndSync);

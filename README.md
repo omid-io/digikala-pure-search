@@ -9,7 +9,7 @@
 
 [![Chrome Extension](https://img.shields.io/badge/Chrome_Extension-Manifest_V3-00e5ff?style=for-the-badge&logo=googlechrome&logoColor=black)](https://github.com/omid-io/digikala-pure-search/releases/latest)
 [![Windows 1-Click Install](https://img.shields.io/badge/Windows-1--Click_Installer-00e676?style=for-the-badge&logo=windows&logoColor=black)](https://github.com/omid-io/digikala-pure-search/releases/latest)
-[![Download Latest ZIP](https://img.shields.io/badge/Download-Release_v2.2.0-yellow?style=for-the-badge&logo=github&logoColor=black)](https://github.com/omid-io/digikala-pure-search/releases/latest)
+[![Download Latest ZIP](https://img.shields.io/badge/Download-Release_v2.3.0-yellow?style=for-the-badge&logo=github&logoColor=black)](https://github.com/omid-io/digikala-pure-search/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 [⚡ نصب خودکار ۱-کلیک در ویندوز](#windows-install) • [🧩 نصب دستی در کروم (Load Unpacked)](#chrome-install) • [🛡️ فیلتر uBlock Origin](#ublock-filter) • [🎯 چرا این افزونه؟](#why)
@@ -25,12 +25,14 @@
 
 این محصولات **واقعا پرفروش یا ارزان نیستند** و قرار گرفتن آن ها در صدر نتایج باعث خطای دید و خرید کالاهای نامناسب می شود.
 
-### 🚀 شاهکار مهندسی نسخه ۲.۲ (Pre-React Network Interceptor):
-اکثر مسدودسازها کالاها را در صفحه با CSS پنهان می کنند که باعث ایجاد **خانه های خالی، سفید و نامتقارن** در ردیف ها و باگ خوردن اسکرول صفحه می شود.  
-افزونه **Digikala Pure Search** به صورت بنیادین در هسته مرورگر (`world: "MAIN"`) قبل از این که داده ها به ری اکت دیجی کالا برسند، درخواست های شبکه را بررسی کرده و تبلیغات را از ریشه حذف می کند:
+### 🚀 معماری هوشمند نسخه ۲.۳ (Rule-Driven Engine + Auto-Sync):
+اکثر مسدودسازها کالاها را صرفاً با سلکتورهای ثابت پنهان می‌کنند که با کوچک‌ترین تغییر ظاهری دیجی‌کالا از کار می‌افتند و باعث **خانه‌های خالی** در گرید می‌شوند.  
+افزونه **Digikala Pure Search** در نسخه ۲.۳.۰ هم در سطح شبکه (`world: "MAIN"`) و هم در سطح DOM با معماری مبتنی بر قوانین (`rules.json`) کار می‌کند:
+- **آپدیت خودکار قوانین فیلتر (MV3 Compliant):** سرویس‌ورکر افزونه هر ۶ ساعت به‌صورت خودکار جدیدترین قوانین تشخیص تبلیغ و شگفت‌انگیز را از گیت‌هاب دریافت می‌کند تا بدون نیاز به نصب مجدد، با تغییرات دیجی‌کالا همگام بماند.
+- **مقاوم در برابر رندر مجدد Virtualizer و SSR:** حذف کامل تبلیغات صفحه اول (SSR)، کارت‌های «سفارشی» جدید، فروش ویژه، شگفت‌انگیز و بلوک برندهای اسپانسری بدون بازگشت در اسکرول.
 - **چیدمان ۱۰۰٪ کامل و بدون جای خالی:** کالاها به طور پیوسته در ردیف های کامل و هم اندازه چیده می شوند.
 - **اسکرول نامحدود کاملا روان (TanStack Virtualizer Immune):** هیچ گونه کرش یا باگ اسکرول در پیمایش صدها صفحه رخ نمی دهد.
-- **پنل کنترلی شیشه ای مدرن:** امکان فعال یا غیرفعال سازی تفکیکی آگهی های سفارشی، شگفت انگیزها و بنرها.
+- **پنل کنترلی شیشه ای مدرن:** امکان فعال یا غیرفعال سازی تفکیکی آگهی های سفارشی، شگفت انگیزها و بنرها به همراه دکمه بروزرسانی فوری قوانین.
 
 ---
 
